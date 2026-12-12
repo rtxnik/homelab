@@ -44,8 +44,9 @@ secrets/
 .env
 .env.local
 
-# Documentation files
-docs/
+# Documentation files (docs/agents/ holds the agents' instructions)
+/docs/*
+!/docs/agents/
 
 # Lock files
 # .terraform.lock.hcl
