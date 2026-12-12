@@ -1,0 +1,8 @@
+_commit: v0.84.0
+_src_path: https://github.com/rtxnik/ai-agents-infra.git
+preset: base
+project_name: homelab
+purpose: 'The owner''s home lab and its current state: OpenTofu for the Proxmox cluster
+    and its cloud-init templates.'
+release: owner
+reviewer: coderabbit
