@@ -5,7 +5,7 @@ from rack10 import ROOT, inventory
 
 def fingerprint():
     digest = hashlib.sha256()
-    for path in sorted([*ROOT.glob("*.toml"), ROOT / "viewer.html", *ROOT.glob("cad/*.py")]):
+    for path in sorted([*ROOT.glob("*.toml"), ROOT / "viewer.html", ROOT / "finish.glsl", *ROOT.glob("cad/*.py")]):
         digest.update(path.name.encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()
 

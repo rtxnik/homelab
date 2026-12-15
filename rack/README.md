@@ -1,12 +1,12 @@
 # DeskPi RackMate T2
 
-![Current rack and recorded equipment by unit](current.png)
+![Current rack at left and an accessory example at right](current.png)
 
 [Download the offline viewer](viewer.zip?raw=true), unzip it and open `index.html` in a WebGL 2 browser. Drag to orbit, zoom with the wheel and hide the sides or top to see inside. The page makes no network requests.
 
 ## Record equipment
 
-Edit [inventory.toml](inventory.toml). Each list is a complete layout. Only `current` appears in the picture. An empty list means no devices have been recorded. Use `planned` for alternatives and `demo` to explore an example. The example does not identify the owner's kit.
+Edit [inventory.toml](inventory.toml). Each list is a complete layout. The picture shows `current` on the left and `demo` on the right. An empty list means no devices have been recorded. Use `planned` for alternatives and `demo` to explore an example. The example does not identify the owner's kit.
 
 A placeholder spanning U2 through U4 would look like this:
 
@@ -26,7 +26,7 @@ The layout check reserves the full width of each occupied slot and bounds case b
 
 [t2.toml](t2.toml) separates published dimensions from assumptions. [rack10.py](cad/rack10.py) uses millimetres, X right, Y from the front into the rack, Z up from the feet. The front mounting plane is Y = 0 and X = 0 bisects the opening.
 
-**Measure before designing ears.** Confirm the 236.52 mm rail pitch from the rack brief, the first hole centre above the table, bore and usable depth on the actual T2. The drawing's 239 mm callout lacks a clear hole datum. The model assumes a universal 44.45 mm pattern, plain bores, simplified extrusions, symmetric vented decks and estimated handles. Screw heads are cosmetic. This purchased rack reference is unsuitable for fabrication or load calculations.
+**Measure before designing ears.** Confirm the 236.52 mm rail pitch from the rack brief, the first hole centre above the table, bore and usable depth on the actual T2. The drawing's 239 mm callout lacks a clear hole datum. The model assumes a universal 44.45 mm pattern, plain bores, simplified extrusions, symmetric vented decks and estimated handles. Screw heads, bore shading, trim, screen perforations and shelf details are cosmetic. This purchased rack reference is unsuitable for fabrication or load calculations.
 
 ## Rebuild
 
