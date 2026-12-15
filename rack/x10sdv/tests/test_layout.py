@@ -34,3 +34,8 @@ def test_def_10():
 
 def test_def_5():
     assert c["counterbore"] == 1 and c["jaw_wall"] == 2
+
+
+def test_def_6():
+    assert c["access"] == 8
+    assert c["dock_y"] == [52.35,131.55] and c["dock_offsets"] == [10,21.8]
