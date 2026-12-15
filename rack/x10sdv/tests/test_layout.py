@@ -19,3 +19,8 @@ def test_def_3():
     w,h,b = c["bezel"]
     assert min((w-147.5)/2,85.1-b,b+h-127.6) >= fit["FIT-FREE"]
     assert c["height"]-c["lid_recess"]-126.8 >= fit["CLR-AIR"]
+
+
+def test_def_4():
+    assert abs(c["io_bottom"] - (c["pcb_top"]-3.81)) < 0.01
+    assert 0.94 <= c["rim"] <= 1.32
