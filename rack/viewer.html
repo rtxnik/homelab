@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskPi RackMate T2 · 12U</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#132231;color:#edf5fc;font:16px system-ui;display:grid;grid-template-columns:1fr minmax(320px,30vw)}
+canvas{width:100%;height:100dvh;touch-action:none;cursor:grab;background:radial-gradient(#fff,#dfe6ed)}
+aside{padding:36px 26px}h1{margin:8px 0 24px}small,strong{color:#67e4c2;letter-spacing:1px}
+button,select{background:#243b4e;border:1px solid #527185;color:inherit;font:inherit;padding:8px 12px;border-radius:6px}
+select{width:100%}button:hover{background:#39546a}label{display:block;margin:16px 0}input{accent-color:#67e4c2}
+p,li{line-height:1.6;color:#c5d3df}ul{padding:0;list-style:none}li{border-bottom:1px solid #40556a;padding:7px 0}
+@media(max-width:720px){body{display:block}canvas{height:58dvh}aside{padding:20px}}
+</style>
+<canvas aria-label="Rack model"></canvas>
+<aside><small>DESKPI &nbsp; / &nbsp; 10″ · 12U</small><h1>RackMate T2</h1>
+<select aria-label="Layout"><option value="current">Current inventory</option><option value="planned">Planned layout</option><option value="demo">Example only</option></select>
+<p id="summary"></p><ul></ul>
+<label><input id="sides" type="checkbox" checked> Acrylic side panels</label>
+<label><input id="lid" type="checkbox" checked> Top and handles</label>
+<button id="front">Front</button> <button id="reset">Reset</button>
+<p>Drag to orbit. Scroll to zoom or use the buttons below.</p>
+<button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button>
+<p>Reference model. Check mounting dimensions on the physical rack.</p></aside>
+<script>
+"use strict";
+const [meshes, layouts] = /*DATA*/;
+const $ = selector => document.querySelector(selector);
+const canvas = $("canvas"), gl = canvas.getContext("webgl2", {alpha:false, antialias:true});
+if (!gl) {
+  $("#summary").textContent = "WebGL 2 unavailable. Open current.png instead.";
+  throw Error("WebGL 2 unavailable");
+}
+const program = gl.createProgram();
+function shader(type, code) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, "#version 300 es\n" + code);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program, s);
+}
+shader(gl.VERTEX_SHADER, `
+layout(location=0) in vec3 position;
+uniform vec2 angle, scale;
+out vec3 point;
+void main(){
+  vec3 v=position/40.0-vec3(0.,130.,314.5);
+  vec2 c=cos(angle), s=sin(angle);
+  float depth=c.x*v.y-s.x*v.x;
+  point=vec3(c.x*v.x+s.x*v.y,c.y*v.z+s.y*depth,c.y*depth-s.y*v.z);
+  gl_Position=vec4(point.xy*scale,point.z/600.,1.);
+}`);
+shader(gl.FRAGMENT_SHADER, `
+precision highp float;
+in vec3 point;
+uniform vec4 color;
+out vec4 pixel;
+void main(){
+  vec3 n=normalize(cross(dFdx(point),dFdy(point)));
+  float light=0.46+0.58*abs(dot(n,normalize(vec3(-0.42,0.65,1.0))));
+  pixel=vec4(color.rgb*light+0.07*pow(abs(n.z),12.),color.a);
+}`);
+gl.linkProgram(program);
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const uniform = key => gl.getUniformLocation(program,key);
+const angle=uniform("angle"), scale=uniform("scale"), color=uniform("color");
+const objects=meshes.map(([name,mode,rgba,data])=>{
+  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  const buffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
+  return {name,mode,rgba:rgba.map(x=>x/255),buffer,count:bytes.length/6};
+}).sort((a,b)=>b.rgba[3]-a.rgba[3]);
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+gl.enableVertexAttribArray(0);
+gl.clearColor(.91,.935,.96,1);
+let yaw=.48, pitch=.28, zoom=1;
+function draw(){
+  const w=canvas.width,h=canvas.height;
+  gl.viewport(0,0,w,h);
+  gl.depthMask(true);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const unit=zoom*Math.min(h/780,w/460)*2;
+  gl.uniform2f(scale,unit/w,unit/h);
+  gl.uniform2f(angle,yaw,pitch);
+  for(const o of objects){
+    if(o.mode!=="rack" && o.mode!==$("select").value) continue;
+    if(o.mode==="rack" && ((!$("#sides").checked && o.name.startsWith("side-")) ||
+      (!$("#lid").checked && (o.name==="top" || o.name.startsWith("handle-"))))) continue;
+    gl.depthMask(o.rgba[3]===1);
+    gl.uniform4fv(color,o.rgba);
+    gl.bindBuffer(gl.ARRAY_BUFFER,o.buffer);
+    gl.vertexAttribPointer(0,3,gl.SHORT,false,0,0);
+    gl.drawArrays(gl.TRIANGLES,0,o.count);
+  }
+}
+function update(){
+  const items=layouts[$("select").value];
+  const used=items.reduce((sum,i)=>sum+i.height,0);
+  $("#summary").textContent=items.length ? used+"U occupied · "+(12-used)+"U free" : "No devices recorded";
+  $("ul").replaceChildren(...items.slice().sort((a,b)=>b.u-a.u).map(item=>{
+    const li=document.createElement("li");
+    li.textContent="U"+item.u+"  ·  "+item.name+"  ("+item.height+"U)";
+    return li;
+  }));
+  draw();
+}
+function resize(){
+  canvas.width=canvas.clientWidth*devicePixelRatio;
+  canvas.height=canvas.clientHeight*devicePixelRatio;
+  draw();
+}
+function magnify(factor){zoom=Math.max(.5,Math.min(5,zoom*factor));draw()}
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{
+  if(!canvas.hasPointerCapture(e.pointerId))return;
+  yaw+=e.movementX*.009;
+  pitch=Math.max(-1.56,Math.min(1.56,pitch+e.movementY*.009));
+  draw();
+};
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
+$("#plus").onclick=()=>magnify(1.2);
+$("#minus").onclick=()=>magnify(1/1.2);
+$("#front").onclick=()=>{yaw=pitch=0;zoom=1;draw()};
+$("#reset").onclick=()=>{yaw=.48;pitch=.28;zoom=1;draw()};
+window.onresize=resize;
+document.onchange=update;
+resize();update();
+</script>
+</html>

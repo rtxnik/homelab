@@ -6,6 +6,8 @@
 
 Infrastructure as Code for automating a home Proxmox cluster using OpenTofu.
 
+[DeskPi RackMate T2 · current rack and offline 3D viewer](rack/)
+
 ## Architecture Overview
 
 ```mermaid
