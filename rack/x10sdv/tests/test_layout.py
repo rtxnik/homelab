@@ -30,3 +30,7 @@ def test_def_10():
     assert c["post_d"] >= c["bore"] + 5
     assert c["bore"] == c["insert_od"]+fit["IF-PRESS"]
     assert c["bore_depth"] >= c["insert_length"]+1.5
+
+
+def test_def_5():
+    assert c["counterbore"] == 1 and c["jaw_wall"] == 2
