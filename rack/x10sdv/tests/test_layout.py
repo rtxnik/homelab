@@ -39,3 +39,7 @@ def test_def_5():
 def test_def_6():
     assert c["access"] == 8
     assert c["dock_y"] == [52.35,131.55] and c["dock_offsets"] == [10,21.8]
+
+
+def test_def_7():
+    assert c["sink"] == 6.2 and len(c["lid_y"]+c["panel_z"])*2 == 10
