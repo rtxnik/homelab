@@ -31,3 +31,12 @@ class RackTest(unittest.TestCase):
         for bad in [case.replace("212", "213"), case.replace("260", "261")]:
             with self.assertRaises(ValueError):
                 self.layout(bad)
+
+    def test_server_requires_bearing_surface(self):
+        from rack10 import placement
+        item = '{name="NAS",kind="case",model="x10sdv",height=3,u=2,width=208,depth=240}'
+        shelf = '{name="Plate",kind="shelf",support=true,height=1,u=1}'
+        with self.assertRaises(ValueError):
+            self.layout(item)
+        current = self.layout(shelf,item)
+        self.assertEqual(placement({"current":current,"planned":[]})[0], "current")

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- A 3U X10SDV fit candidate with RackMate T2 placement, calibration coupons and rear shield template.
 - English documentation
 
 ---

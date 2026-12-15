@@ -1,12 +1,14 @@
 # DeskPi RackMate T2
 
-![Current rack at left and an accessory example at right](current.png)
+[X10SDV 3U case, print coupons and shield template](x10sdv/)
+
+![Current rack at left and the planned server at right](current.png)
 
 [Download the offline viewer](viewer.zip?raw=true), unzip it and open `index.html` in a WebGL 2 browser. Drag to orbit, zoom with the wheel and hide the sides or top to see inside. The page makes no network requests.
 
 ## Record equipment
 
-Edit [inventory.toml](inventory.toml). Each list is a complete layout. The picture shows `current` on the left and `demo` on the right. An empty list means no devices have been recorded. Use `planned` for alternatives and `demo` to explore an example. The example does not identify the owner's kit.
+Edit [inventory.toml](inventory.toml). Each list is a complete layout. The picture shows `current` on the left and `planned` on the right. An empty list means no devices have been recorded. Use `planned` for alternatives and `demo` to explore an example. The example does not identify the owner's kit.
 
 A placeholder spanning U2 through U4 would look like this:
 
@@ -17,7 +19,7 @@ current = [
 ```
 
 Units start at 1 at the bottom. Positions and heights use half-unit increments. The other kinds are `blank`, `vent`, `patch` and `shelf`.
-The layout check reserves the full width of each occupied slot and bounds case bodies to 212 × 260 mm. It cannot check cables, connectors, rear overhang, mounting hardware or loads. The viewer draws equipment as illustrative envelopes. The STEP and GLB describe the unpopulated frame.
+The layout check reserves the full width of each occupied slot and bounds case bodies to 212 × 260 mm. It cannot check cables, connectors, rear overhang, mounting hardware or loads. The planned X10SDV uses its exported STEP with cosmetic controls and trays. Other entries use visual envelopes. The rack-only STEP and GLB describe the empty frame.
 
 ## Geometry and evidence
 
@@ -30,7 +32,7 @@ The layout check reserves the full width of each occupied slot and bounds case b
 
 ## Rebuild
 
-With the existing `agents-cad` toolchain, run from the repository root:
+With `agents-cad`, make and uv (pytest runs in an isolated local environment), run from the repository root:
 
 ```sh
 rack/build.sh

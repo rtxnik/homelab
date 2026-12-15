@@ -1,7 +1,9 @@
 from pathlib import Path
-import tomllib
+import sys
 
-c = tomllib.loads((Path(__file__).parents[1] / "config.toml").read_text())
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from layout import dimensions
+c = dimensions()
 fit = c["fit"]
 
 
