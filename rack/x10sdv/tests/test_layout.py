@@ -43,3 +43,7 @@ def test_def_6():
 
 def test_def_7():
     assert c["sink"] == 6.2 and len(c["lid_y"]+c["panel_z"])*2 == 10
+
+
+def test_def_9():
+    assert c["tab_depth"] >= 2
