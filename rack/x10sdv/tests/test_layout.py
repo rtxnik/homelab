@@ -47,3 +47,7 @@ def test_def_7():
 
 def test_def_9():
     assert c["tab_depth"] >= 2
+
+
+def test_def_8():
+    assert not c["rear_decor"]
