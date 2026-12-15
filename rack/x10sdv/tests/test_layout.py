@@ -24,3 +24,9 @@ def test_def_3():
 def test_def_4():
     assert abs(c["io_bottom"] - (c["pcb_top"]-3.81)) < 0.01
     assert 0.94 <= c["rim"] <= 1.32
+
+
+def test_def_10():
+    assert c["post_d"] >= c["bore"] + 5
+    assert c["bore"] == c["insert_od"]+fit["IF-PRESS"]
+    assert c["bore_depth"] >= c["insert_length"]+1.5
