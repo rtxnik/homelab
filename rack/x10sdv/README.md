@@ -1,29 +1,40 @@
 # X10SDV · 3U storage server
 
-![X10SDV case and planned placement](installed.png)
+![Exploded case and view of the card bay](assembly.png)
 
-**Fit candidate.** The RackMate T2 layout reserves U2–U4 for the enclosure and U1 for an independent metal support. The chassis is 208 × 240 mm, leaving 2 mm on either side of the nominal opening. The front panel is 252 × 132.5 × 4 mm. Verify the actual rail pitch and shelf height before ordering hardware.
+**Reinforced fit trial for the DeskPi RackMate T2.** The enclosure uses a 4 mm pan, a removable ribbed deck and a separate rear plate. All six parts print in their exported orientation without supports on the checked K2 Plus profile. The front ears locate the unit in U2–U4. **Support the entire floor on an independently rated metal shelf in U1.**
 
-[Download the coupon kit](coupons.zip?raw=true) · [Rear template](rear-template.pdf) · [Open the print record](docs/coupons.md) · [Offline rack viewer](../viewer.zip?raw=true)
+[Download the fit kit](coupons.zip?raw=true) · [Five A4 templates and checks](rear-template.pdf) · [Record the fit](docs/coupons.md) · [View the rack offline](../viewer.zip?raw=true)
 
-Print the template at actual size. Confirm the 100 mm bar. Check the IO shield and measure the port edges. Measure the inserts before printing C. Test A with A2, then the metal cage. Check B with the real shield. Record results before printing the full enclosure.
+## Before the long print
 
-- [Parts and fasteners](docs/BOM.md)
-- [Assembly and load limits](docs/assembly.md)
-- [Print settings](docs/printing.md)
-- [Drawing references and decisions](docs/research.md)
-- [OBJ audit and differences](docs/parity_report.md)
-- [Print exceptions](docs/dfm_exceptions.md)
+1. Print the PDF at actual size and check **both** 100 mm lines. Compare the real shield and port field, rail pitch, board, card and drive cage. Verify the actual insert drawing.
+2. Unzip the fit kit. Load `fit-kit.3mf` as geometry in Creality Print with the [K2 Plus settings](docs/printing.md). Keep the six objects in place. Try the jaws, shield, bracket, vertical inserts, end nuts and side bolts. Save the bridge if it passes.
+3. Confirm the results in [the fit record](docs/coupons.md). Print the rear and deck first, then panel and lid. Print the large base last. Check the mating parts after they cool. Use the [parts list](docs/BOM.md) and [assembly order](docs/assembly.md).
 
-## Reproduce
+![Planned installation on the T2](installed.png)
 
-Use the installed agents-cad tools with build123d, trimesh, Pillow, VTK and DejaVu Sans. The test runner uses uv to install pytest 9.2.0 only into the ignored local test environment. From this directory:
+The body measures 208 × 240 mm, allowing 2 mm on each side of a 212 mm opening. The face is 252 × 132.5 × 4 mm. Total nominal depth including the face and card ledge is 252.6 mm, before controls, guards or cables. The rack inventory shows a plan. No equipment is marked installed.
+
+The design targets the X10SDV Mini-ITX family, an ICY DOCK MB038SP-B, a low-profile single-slot **internal-port** HBA and two 60 × 15 mm exhaust fans. Board details, the real card and bracket, shield fit, lead routing, insert dimensions, fan hardware and shelf height still need a physical check. No print, fit, thermal or endurance results are recorded for this revision.
+
+## Rebuild locally
+
+Use the installed agents-cad tools with build123d, trimesh, Pillow, VTK and DejaVu Sans. The test runner uses uv and pytest 9.2.0 in the ignored local environment. From this directory run `make -j2 verify` for geometry, assemblies, drawings and tests, or run the entire process once with
 
 ```sh
-make -j3 verify
 make -j2 release
 ```
 
-The second command repeats verification, renders the seven printable meshes and slices them with OrcaSlicer. It writes the local fit archive to `../out/x10sdv/x10sdv-fit.zip`. No publication or tagging occurs. Run `../build.sh` to rebuild the rack and refresh the offline viewer and pictures. Each STEP sits next to its generated verification TOML and log. Open the system STEP for the internal layout and installed STEP for the rack assembly.
+The release target includes verification, renders the eleven printable meshes, writes and checks the geometry-only 3MF files, then checks the eleven STL jobs and the combined fit plate in OrcaSlicer. It creates local archives only. It publishes no release and sends no printer commands.
 
-The STEP model uses X right, Y rearward from the front mounting plane and Z up. The case generator reads [config.toml](config.toml). [devices.toml](devices.toml) contains simplified keep-outs. The tray hardware, LEDs, blades and heatsink fins in the picture are cosmetic. The real HBA, harnesses, plug removal paths, fan guards and support brackets require physical checks. The inventory is a plan. No equipment is marked installed.
+| Output | Use |
+|---|---|
+| `coupons.zip` | Fit plate, six alternative STLs, templates and measurement instructions |
+| `../out/x10sdv/x10sdv-print.zip` | Case, samples, settings, hardware, illustrated assembly, slicer estimates and SHA-256 manifest |
+| `../out/x10sdv/x10sdv-fit.zip` | Same print files plus STEP solids, assemblies, verification specs, source dimensions, render and slice reports |
+| `../out/x10sdv/verify.txt` | Complete CAD reports. Open `system.step` for the internal layout and `installed.step` for the rack. |
+
+Run `../build.sh` to update the rack pictures and viewer when the model changes. [config.toml](config.toml) supplies the dimensions and calibrated fits. [devices.toml](devices.toml) contains provisional component envelopes. The cosmetic controls, trays, fan blades and heatsink fins in the rack picture serve only for illustration.
+
+[Drawing references and decisions](docs/research.md) · [Original OBJ audit](docs/parity_report.md) · [Print exceptions](docs/dfm_exceptions.md) · [Changes](CHANGELOG.md)

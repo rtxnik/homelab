@@ -1,0 +1,10 @@
+
+[[accept]]
+rule = "overhang"
+at = [-0.12,0,7.7]
+why = "Lower round hole through the purchased metal shim. This reference is never printed."
+
+[[accept]]
+rule = "overhang"
+at = [-0.12,0,19.5]
+why = "Upper round hole through the purchased metal shim. This reference is never printed."

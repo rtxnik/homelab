@@ -1,45 +1,151 @@
-# Original model datums, mm. Rack frame X right, Y rearward from mounting face, Z up.
+# Millimetres. X right, Y rear from the mounting plane, Z up from the bottom.
+# Body and rack datums from TASK sections 1-4. See docs/research.md for revisions.
 width = 208
 depth = 240
-wall = 3
+wall = 4
+layer = 0.2
+floor_radius = 2
+pier_radius = 2.25
+outside_radius = 3
 height = 128.4
 face_width = 252
 face_height = 132.5
 face_depth = 4
-lid_depth = 3
+lid_depth = 3.6
+rear_depth = 3
 pcb_top = 10.95
 board = [[-78.65,224.84],[78.83,201.98],[-78.65,69.90],[78.83,69.90]]
-dock_x = -16
-dock_z = 85.5
+dock_x = 12
+dock_z = 85.0
 dock_width = 146
 dock_height = 41.3
 dock_depth = 140.6
-jaw_wall = 2
+jaw_wall = 3
+jaw_height = 29
+jaw_lengths = [138,146]
+# Captive metal sheet between each pair of screws and the cage side.
+shim_width = 12
+shim_height = 24
+shim_lift = 4
+bezel_size = [147.5,42.5,3.15]
+bezel_drop = 0.4
 dock_y = [52.35,131.55]
 dock_offsets = [10,21.8]
-lid_recess = 0
-io_window_x_offset = -73.78
+deck_depth = 162
+deck_thickness = 3.6
+deck_x = 94
+deck_y = [33.5,150]
+deck_window = [-67,16,129,124,6] # X from cage centre, Y, W, D, corner R
+deck_notch_x = 92.25
+deck_notch_y = [26,111,129]
+pad_start = 134
+# The fourth deck foot sits higher, above the populated HBA.
+bridge_y = 150
+bridge_z = 88
+bridge_height = 20
+bridge_depth = 22
+bridge_pitch = 10
+bridge_axis = 14.1
+bridge_nut_web = 7.4
+bridge_adjustment = 0.6 # half travel at the through bolt
+bridge_relief = 6 # radius at the aft corner of the hot cage
+bridge_deck_x = -66.5
+bridge_right = -61.75
+bay_cut = -71.75
+bay_front = 58
+# The four buttresses bear over the solid plinths between the side vents.
+ribs = [42,70,100,142]
+rib_width = 8
+rib_rise = 20.4
+io_window_x_offset = -71.13
 io_bottom = 7.14
 io_width = 158.75
 io_height = 44.45
 rim = 1.2
+clip_band = 3
+io_corner = 0.8
 post_x = 99
-panel_x = 99
+panel_x = 98.5
+# The narrowest full-height post has a 5 mm minimum radius at the insert.
+boss_min_d = 10
+pilot_floor_min = 1.6
+pcb_thickness = 1.6
+post_taper = [7.2,8.2] # lower and upper end of the flared shoulder
+pilot_extra_depth = 1.5
+screw_clearance = 3.4
+fan_clearance = 4.6
+switch = 12.0
+led = 3.2
+reset = 2.6
+switch_at = [-81,116]
+reset_at = [-81,88]
+led_x = [-72,-81,-90]
+led_z = 99
+nut_af = 5.5
+nut_thickness = 2.4
+nut_web = 4
+bolt_clearance = 3.8
+jaw_head = 6.6
 insert_od = 4.6
 insert_length = 5.7
-post_d = 10
-counterbore = 1
+post_d = 12
+counterbore = 2
 access = 8
 sink = 6.2
-tab_depth = 2.4
-rear_decor = false
+tab_depth = 3.2
+tab_width = 14.4
+tab_block = [-94,20,3.6] # X, width and depth
+tab_recess = 1.9
+slot_bottom = 9
+tongue_width = 10.2
+# Derived from microATX fig. 3 and PCIe CEM 4.0 draft figs 66, 68, 69 and 86.
+# Trial single-slot envelope. Confirm actual card dimensions and slot position.
+hba_depth = 168
+hba_front = 66
+hba_bottom = 15.8
+hba_top = 85
+hba_primary = 14.47
+hba_secondary = 2.67
+hba_pcb = 1.57
+hba_notch = 14.71
+flange_z = 84.0
+blade_width = 18.42
+blade_thickness = 0.86
+blade_height = 79.2
+blade_body = 71.46
+flange_offset = 3.58
+flange_width = 18.59
+flange_depth = 11.84
+notch_offset = 0.87
+notch_depth = 6.35
+notch_width = 4.42
+flange_slot = [76.8,22,2.2]
+ledge_width = 27
+ledge_height = 6.4
+ledge_depth = 11.6
+clamp_x = -92.8
+clamp_projection = 3.2
+cable_slot = [68,63,20,46]
 ear_z = [5.9,37.7,94.8,126.6]
+ear_slot = [10,7]
+# Plinths extend from the floor. Each span runs from Y start to Y end.
+wall_posts = [[93,0,23],[94,114.5,125],[94,222,237]]
+plinths = [[28.4,47],[64,76],[94,106],[135,156]]
+plinth_inner = 89
+card_inner = 94
+vents = [55,85,165,177,189,201,213]
+vent_size = [33,8,30] # bottom, width, height to the crown
 lid_y = [18,120,230]
-panel_z = [16,116.5]
+panel_z = [16.1,116.5]
+rear_z = [16.1,112.1]
 fans = [-35,30]
 fan_height = 95
 fan_pitch = 50
 fan_d = 57
+# Full-depth perforations. The smallest web in the nominal mesh is 2 mm.
+front_vent = 5.8
+lid_vent = 6.0
+
 [fit]
 FIT-TIGHT = 0.20
 FIT-SLIDE = 0.25
@@ -47,3 +153,17 @@ FIT-FREE = 0.5
 IF-PRESS = 0.2
 CLR-METAL = 0.8
 CLR-AIR = 1.5
+
+# Sustained, warm-rack screening case. Assumptions, not material ratings.
+# See docs/assembly.md for the beam model and limits of this estimate.
+[load]
+service = "continuous above 35 C"
+supported_mass_kg = 4
+cage_kg = 1.7
+one_rib_arm_mm = 45
+bridge_arm_mm = 34
+two_skins_mm = 4
+along_mpa = 2.5
+across_mpa = 1.0
+effective_modulus_mpa = 500
+tip_limit_mm = 0.30
