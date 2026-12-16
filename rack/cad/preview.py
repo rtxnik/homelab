@@ -9,7 +9,7 @@ os.environ.setdefault("EGL_PLATFORM", "surfaceless")
 import numpy as np
 import trimesh
 import vtk
-from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
+from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray, vtk_to_numpy
 from PIL import ImageFilter, Image, ImageDraw, ImageFont, PngImagePlugin
 from details import frame, grouped, equipment
 from rack10 import ROOT, T2, inventory, placement
@@ -52,16 +52,17 @@ def collect():
 finish = (ROOT / "finish.glsl").read_text()
 
 
-def render(selected, azimuth, tilt, detail=False):
+def render(selected, azimuth, tilt, detail=False, *, scene=None, focus=None, scale=None, size=None):
+    size = size or ((1100,850) if detail else (760,1140))
     window = vtk.vtkRenderWindow()
     window.SetOffScreenRendering(1)
-    window.SetSize(*((2200, 1700) if detail else (1520, 2280)))
+    window.SetSize(2*size[0],2*size[1])
     window.SetAlphaBitPlanes(1)
     renderer = vtk.vtkRenderer()
     window.AddRenderer(renderer)
     renderer.SetBackground(0.95, 0.95, 0.96)
     renderer.SetBackgroundAlpha(0)
-    for name, mesh, color, mode in objects:
+    for name, mesh, color, mode in (objects if scene is None else scene):
         if mode not in ("rack", selected) or (detail and (mode=="rack" or name=="support")):
             continue
         points = vtk.vtkPoints()
@@ -93,27 +94,27 @@ def render(selected, azimuth, tilt, detail=False):
             "//VTK::Light::Impl\ngl_FragData[0]=finishSurface(modelPoint,normalize(normalVCVSOutput),vec4("+paint+"));", False)
         renderer.AddActor(actor)
     camera = renderer.GetActiveCamera()
-    camera.SetFocalPoint(0, T2["depth"]/2, T2["overall"]/2)
-    camera.SetPosition(1800*np.sin(azimuth), 130-1800*np.cos(azimuth), 314.5+1800*tilt)
+    if focus is None:
+        if detail:
+            center = next(i["bottom"]+i["mm"]/2 for i in layouts[selected] if i.get("model")=="x10sdv")
+            focus = (0,119,center)
+        else:
+            focus = (0,T2["depth"]/2,T2["overall"]/2)
+    camera.SetFocalPoint(*focus)
+    camera.SetPosition(focus[0]+1800*np.sin(azimuth),focus[1]-1800*np.cos(azimuth),focus[2]+1800*tilt)
     camera.SetViewUp(0, 0, 1)
-    if detail:
-        center = next(i["bottom"]+i["mm"]/2 for i in layouts[selected] if i.get("model")=="x10sdv")
-        camera.SetFocalPoint(0, 119, center)
-        camera.SetPosition(1800*np.sin(azimuth),119-1800*np.cos(azimuth),center+1800*tilt)
     camera.ParallelProjectionOn()
-    camera.SetParallelScale(151 if detail else 367)
+    camera.SetParallelScale(scale or (151 if detail else 367))
     renderer.ResetCameraClippingRange()
     window.Render()
     grab = vtk.vtkWindowToImageFilter()
     grab.SetInput(window)
     grab.SetInputBufferTypeToRGBA()
     grab.Update()
-    writer = vtk.vtkPNGWriter()
-    writer.SetInputConnection(grab.GetOutputPort())
-    writer.SetFileName(str(out / "render.png"))
-    writer.Write()
-    image = Image.open(out / "render.png").convert("RGBA")
-    return image.resize((1100,850) if detail else (760,1140), Image.Resampling.LANCZOS)
+    rgba = vtk_to_numpy(grab.GetOutput().GetPointData().GetScalars())
+    image = Image.fromarray(rgba.reshape(2*size[1],2*size[0],4)[::-1])
+    window.Finalize()
+    return image.resize(size, Image.Resampling.LANCZOS)
 
 
 def picture():

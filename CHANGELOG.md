@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- A 3U X10SDV fit candidate with RackMate T2 placement, calibration coupons and rear shield template.
+- A reinforced [X10SDV 3U fit trial](rack/x10sdv/) for the RackMate T2 with a removable drive deck, six parts that slice without supports, full-size templates and a calibration kit.
 - English documentation
 
 ---

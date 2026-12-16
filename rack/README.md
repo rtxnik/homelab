@@ -1,6 +1,6 @@
 # DeskPi RackMate T2
 
-[X10SDV 3U case, print coupons and shield template](x10sdv/)
+[X10SDV 3U case, fit kit and full-size templates](x10sdv/)
 
 ![Current rack at left and the planned server at right](current.png)
 

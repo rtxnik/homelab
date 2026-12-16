@@ -1,0 +1,25 @@
+
+[[accept]]
+rule = "off_layer"
+z = 0.86
+why = "The low-profile bracket is a purchased sheet part, not printed."
+
+[[accept]]
+rule = "off_layer"
+z = 12.27
+why = "Include half the blade thickness in the trial flange projection from PCIe CEM figure 69 on this metal part."
+
+[[accept]]
+rule = "off_layer"
+z = 4.57
+why = "Lower edge of the slot in the purchased LP flange, 6.35 minus 2.21 from the bend datum."
+
+[[accept]]
+rule = "off_layer"
+z = 8.99
+why = "Upper edge of the slot in the purchased LP flange, 6.35 plus 2.21 from the bend datum."
+
+[[accept]]
+rule = "overhang"
+at = [-93.93,-84.43,8.93]
+why = "Half-round end of the side notch in the steel bracket reference. There is no printed bracket."
