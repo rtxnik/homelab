@@ -1,0 +1,40 @@
+
+[[accept]]
+rule = "overhang"
+at = [-73.75, 10, 14.44]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [-73.75, 10, 26.24]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [73.75, 10, 14.44]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [73.75, 10, 26.24]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [-74.75, 10, 15.69]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [-74.75, 10, 27.49]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [74.75, 10, 15.69]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."
+
+[[accept]]
+rule = "overhang"
+at = [74.75, 10, 27.49]
+why = "Horizontal jaw bore crown under test. Leave unsupported to measure sag and screw entry."

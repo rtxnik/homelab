@@ -40,7 +40,7 @@ input{accent-color:#e94d25;width:16px;height:16px}
 @media(max-width:750px){main{display:block}header{height:62px}header small,.hint{display:none}article{height:60dvh;min-height:380px}aside{padding:22px}nav{bottom:8px}button{padding:8px}select{font-size:12px}}
 </style>
 <header><strong>Rack explorer</strong><small>DESKPI &nbsp; / &nbsp; DP-0048</small>
-<select aria-label="Layout"><option value="current">Current inventory</option><option value="planned">Planned layout</option><option value="demo">Accessory example</option></select></header>
+<select aria-label="Layout"><option value="current">Current inventory</option><option value="planned" selected>Planned layout</option><option value="demo">Accessory example</option></select></header>
 <main>
 <article>
 <canvas aria-label="3D rack model"></canvas>
@@ -56,6 +56,7 @@ input{accent-color:#e94d25;width:16px;height:16px}
 <div id="layout" aria-label="Unit positions"></div>
 <section><label><input id="sides" type="checkbox" checked> Side panels</label>
 <label><input id="lid" type="checkbox" checked> Top &amp; handles</label></section>
+<label><input id="cover" type="checkbox" checked> Server lid</label>
 <p class="note" id="note"></p>
 </aside></main>
 <script>
@@ -104,9 +105,13 @@ const uniform = key => gl.getUniformLocation(program,key);
 const angle=uniform("angle"), scale=uniform("scale"), color=uniform("color");
 const objects=meshes.map(([name,mode,rgba,data])=>{
   const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  const delta=new Int16Array(bytes.buffer), positions=new Int16Array(delta.length);
+  for(let i=0;i<delta.length;i++){
+    positions[i]=(i<3?0:positions[i-3])+delta[(i%3)*(delta.length/3)+Math.floor(i/3)];
+  }
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW);
   return {name,mode,rgba:rgba.map(x=>x/255),buffer,count:bytes.length/6};
 }).sort((a,b)=>b.rgba[3]-a.rgba[3]);
 gl.enable(gl.DEPTH_TEST);
@@ -127,6 +132,7 @@ function draw(){
     if(o.mode!=="rack" && o.mode!==$("select").value) continue;
     if(o.mode==="rack" && ((!$("#sides").checked && o.name.startsWith("side-")) ||
       (!$("#lid").checked && (o.name==="top" || o.name.startsWith("handle-"))))) continue;
+    if(o.name==="lid" && !$("#cover").checked) continue;
     gl.depthMask(o.rgba[3]===1);
     gl.uniform4fv(color,o.rgba);
     gl.bindBuffer(gl.ARRAY_BUFFER,o.buffer);

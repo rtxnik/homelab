@@ -1,0 +1,4 @@
+[[accept]]
+rule = "off_layer"
+z = 147.5
+why = "Purchased bezel dummy. Retain the drawing dimension without layer rounding."

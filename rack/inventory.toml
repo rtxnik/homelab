@@ -1,6 +1,9 @@
 # Actual and planned lists are independent snapshots. Half units start at U1, U1.5, ...
 current = []
-planned = []
+planned = [
+  { name = "Metal support", support = true, kind = "shelf", u = 1, height = 1 },
+  { name = "X10SDV · 8-bay NAS", kind = "case", model = "x10sdv", u = 2, height = 3, width = 208, depth = 240 },
+]
 
 # Illustrative layout only. Not an inventory of the owner's hardware.
 demo = [

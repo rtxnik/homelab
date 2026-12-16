@@ -1,0 +1,5 @@
+
+[[accept]]
+rule = "overhang"
+at = [-8,-5.4,10.55]
+why = "Horizontal pilot crown under test. Check fit with a cold insert before applying heat."

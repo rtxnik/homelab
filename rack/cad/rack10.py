@@ -38,4 +38,20 @@ def inventory(path=ROOT / "inventory.toml"):
                 raise ValueError(f"Outside the rack envelope: {item}")
             item["bottom"] = elevation(item["u"])
             item["mm"] = item["height"] * T2["pitch"]
+        for item in layouts[mode]:
+            if item.get("model") == "x10sdv":
+                if (item["kind"],item["height"],item["width"],item["depth"]) != ("case",3,208,240):
+                    raise ValueError("X10SDV requires its verified 3U body envelope")
+                if not any(i.get("support") and i["u"]+i["height"] == item["u"] for i in layouts[mode]):
+                    raise ValueError("X10SDV requires a metal support directly below")
+            if item.get("support") and (item["kind"] != "shelf" or item["height"] != 1):
+                raise ValueError("The metal support reserves one shelf unit")
     return layouts
+
+
+def placement(layouts):
+    for mode in ("planned", "current"):
+        for item in layouts[mode]:
+            if item.get("model") == "x10sdv":
+                return mode, item
+    raise ValueError("The fit build needs one X10SDV and support in planned or current")

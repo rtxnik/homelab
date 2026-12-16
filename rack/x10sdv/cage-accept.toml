@@ -1,0 +1,20 @@
+
+[[accept]]
+rule = "overhang"
+at = [95.5,52.35,2]
+why = "Blind hole floor in the purchased cage envelope. This part is metal and is never sliced."
+
+[[accept]]
+rule = "overhang"
+at = [95.5,131.55,2]
+why = "Blind hole floor in the purchased cage envelope. This part is metal and is never sliced."
+
+[[accept]]
+rule = "overhang"
+at = [107.3,52.35,2]
+why = "Blind hole floor in the purchased cage envelope. This part is metal and is never sliced."
+
+[[accept]]
+rule = "overhang"
+at = [107.3,131.55,2]
+why = "Blind hole floor in the purchased cage envelope. This part is metal and is never sliced."
