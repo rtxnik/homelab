@@ -1,0 +1,32 @@
+# DeskPi DP-0048, mm. https://wiki.deskpi.com/rackmate/rackmate-t2/
+width = 281
+depth = 260
+opening = 212
+height = 596
+overall = 629
+units = 12
+
+# Assumed EIA universal pattern and 10-inch ear spacing (rack brief §1.4).
+# Confirm on the physical T2 before drilling. The 239 callout is not a hole pitch datum.
+pitch = 44.45
+offsets = [6.35, 22.225, 38.1]
+spacing = 236.52
+bore = 5.0
+first_u = 16
+
+# Assumed from the DP-0048 product photo, not manufacturing dimensions.
+foot = 8
+foot_radius = 12
+foot_inset = 24
+post_depth = 10
+bar_height = 30
+sheet = 4
+side = 3
+handle_width = 18
+handle_length = 142
+handle_wall = 9
+handle_inset = 21
+vent_width = 5
+vent_length = 90
+vent_pitch = 10
+vent_count = 20

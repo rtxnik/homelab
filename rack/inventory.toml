@@ -1,0 +1,13 @@
+# Actual and planned lists are independent snapshots. Half units start at U1, U1.5, ...
+current = []
+planned = []
+
+# Illustrative layout only. Not an inventory of the owner's hardware.
+demo = [
+  { name = "Blank panel", u = 12, height = 1, kind = "blank" },
+  { name = "12-port patch panel", u = 10.5, height = 0.5, kind = "patch" },
+  { name = "Vented panel", u = 9, height = 1, kind = "vent" },
+  { name = "Upper shelf", u = 7, height = 0.5, kind = "shelf" },
+  { name = "Vented panel", u = 5, height = 1, kind = "vent" },
+  { name = "Lower shelf", u = 3, height = 1, kind = "shelf" },
+]
