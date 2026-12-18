@@ -2,11 +2,11 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 OUT := ../out/x10sdv
 CASE := base deck bridge lid panel rear
-COUPONS := jaw gauge shield insert strap
+COUPONS := first-layer strap insert jaw gauge shield
 PRINT := $(CASE) $(COUPONS)
 DUMMIES := board cooler memory atx24 vga lan ipmi cage shim bezel cables HBA bracket fan support
 PARTS := $(PRINT) $(DUMMIES) jaw-fit bridge-fit system installed
-.PHONY: verify release geometry check package slice-fit-kit $(PRINT:%=slice-%) $(PARTS:%=verify-%) $(CASE) coupons assembly
+.PHONY: verify release geometry check package $(PRINT:%=slice-%) $(PARTS:%=verify-%) $(CASE) coupons assembly
 
 verify: geometry
 	$(MAKE) check
@@ -39,9 +39,6 @@ $(PRINT:%=slice-%): slice-%:
 release: verify
 	$(MAKE) package
 
-slice-fit-kit:
+package: $(PRINT:%=slice-%)
 	agents-cad python tools/models.py $(PRINT)
-	./slice.sh fit-kit
-
-package: $(PRINT:%=slice-%) slice-fit-kit
 	python3 tools/pack.py --case $(CASE) --coupons $(COUPONS) --specs $(PARTS)

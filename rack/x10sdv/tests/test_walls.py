@@ -5,7 +5,23 @@ import sys
 import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from walls import check_sections
+from walls import check_brim, check_sections
+
+
+def test_brim_meets_both_sides_of_bridge(tmp_path):
+    job = tmp_path/"bridge.gcode"
+    # X = 175, 0.5 mm wide roads. The straight rear pass stays attached.
+    front = "G1 X174 Y163.779\nG1 X176 E0.1\n"
+    tracks = (";Z:0.2\n;WIDTH:0.5\n;TYPE:Brim\n" + front +
+              "G1 X174 Y186.221\nG1 X176 E0.1\n;TYPE:Outer wall\n"
+              "G1 X174 Y164.257\nG1 X176 E0.1\nG1 X174 Y185.743\nG1 X176 E0.1\n")
+    job.write_text(tracks)
+    check_brim(job)
+    for fault in (tracks.replace(front,""),tracks.replace("164.257","164.407"),
+                  tracks.replace(";Z:0.2",";Z:0.4"),tracks.replace("Outer wall","Inner wall")):
+        job.write_text(fault)
+        with pytest.raises(ValueError,match="brim"):
+            check_brim(job)
 
 
 def crosspiece(path, lines=6, width=.4, skip=None):
