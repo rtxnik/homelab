@@ -197,11 +197,13 @@ def cage():
 def record():
     page("FIT RECORD    /    K2 PLUS  •  HYPER ABS")
     text(24,27,"Date   ____________       Spool   ____________________       Creality Print   __________       Nozzle / bed / chamber   __________________",3,False,"lm")
-    text(24,36,"0.4 mm nozzle     /     0.20 mm Strength     /     6 walls     /     5 top and bottom     /     30% infill     /     Textured PEI     /     CFS 1C",2.9,False,"lm")
+    text(24,36,"0.4 mm nozzle    /    0.20 mm Strength    /    6 walls    /    5 top and bottom    /    30% gyroid    /    Textured PEI    /    CFS slot ____",2.9,False,"lm")
     for x,heading in ((24,"MARK"),(53,"CHECK ON THE COOLED PART"),(204,"OBSERVATION  /  mm")):
         text(x,49,heading,3.1,True,"lm")
     line(24,55,276,55)
     rows = [
+        ("First layer","Check joined lines, attached brim, flat corners and open slot"),
+        ("Bridge","Check the cooled base for rocking and first-layer flare"),
         ("A","Jaw gap at both ends and rows. Target 146.4 to 146.6"),
         ("A2","Measure width and slide by hand. Sight both rows at 10 and 21.8"),
         ("A + cage","M3 × 2.5, no bottoming. Record shims L / R at each station"),
@@ -214,7 +216,7 @@ def record():
         ("Controls","Fit switch, LED holders, fan screws and actual panel hardware"),
         ("Rack","Check pitch, shelf support, cable path and lid clearance")]
     for i,(key,meaning) in enumerate(rows):
-        y = 61+10.7*i
+        y = 61+9*i
         text(24,y,key,2.8,True,"lm")
         text(53,y,meaning,2.9,False,"lm")
         line(204,y+3,276,y+3)

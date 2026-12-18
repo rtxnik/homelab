@@ -6,19 +6,21 @@ from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from walls import sections, check_sections
+from walls import sections, check_brim, check_sections
 
 root = Path(__file__).resolve().parents[1]
 out = root.parent/"out/x10sdv"
 
 
-def verify_plate(name, objects, height, brim):
+def verify_plate(name, height):
     folder = out/"slice"/name
     report = json.loads((folder/f"{name}.slice.json").read_text())
     plate, = report["plates"]
     if (report["warnings"] or plate["support_g"] != 0 or
             any("support" in feature.lower() for feature in plate["features_g"])):
         raise ValueError(f"{name}: unexpected supports or slicer warnings")
+    if plate["features_g"].get("Brim",0) <= 0:
+        raise ValueError(f"{name}: missing brim extrusion")
     if (abs(plate["max_z_mm"]-height)>.2 or plate["layers"]!=round(height/.2)
             or plate["weight_g"]<=0):
         raise ValueError(f"{name}: unexpected slice height or mass")
@@ -29,21 +31,23 @@ def verify_plate(name, objects, height, brim):
         f.seek(-65536,2)
         tail = f.read().decode(errors="replace")
     found = re.findall(r"^EXCLUDE_OBJECT_DEFINE NAME=(.+?)_id_",header,re.M)
-    if sorted(n.removesuffix(".stl") for n in found)!=sorted(objects):
-        raise ValueError(f"{name}: missing or duplicated object")
+    if [n.removesuffix(".stl") for n in found]!=[name]:
+        raise ValueError(f"{name}: expected one object on its own plate")
     required = dict(nozzle_diameter="0.4",initial_layer_print_height="0.2",layer_height="0.2",
                     curr_bed_type="Textured PEI Plate",use_relative_e_distances="1",
                     xy_hole_compensation="0",xy_contour_compensation="0",
                     filament_shrink="100%",filament_shrinkage_compensation_z="100%",
                     wall_loops="6",bottom_shell_layers="5",top_shell_layers="5",
-                    sparse_infill_density="30%",enable_support="1",support_type="normal(auto)",
-                    brim_type="outer_only" if brim else "no_brim")
-    if brim:
-        required.update(brim_width="10",brim_object_gap="0.2")
+                    sparse_infill_density="30%",sparse_infill_pattern="gyroid",
+                    enable_support="1",support_type="normal(auto)",print_sequence="by layer",
+                    initial_layer_line_width="0.5",initial_layer_speed="20",initial_layer_infill_speed="25",
+                    initial_layer_acceleration="500",initial_layer_travel_speed="30%",
+                    brim_type="outer_only",brim_width="10",brim_object_gap="0",elefant_foot_compensation="0")
     settings = dict(re.findall(r"^; (\w+) = (.*)$",tail,re.M))
     for key,value in required.items():
         if settings.get(key)!=value:
             raise ValueError(f"{name}: expected {key} = {value}")
+    check_brim(job)
     if name in sections:
         report["wall_sections_checked"] = check_sections(name,job)
     with ZipFile(out/f"{name}.3mf") as model:
@@ -92,13 +96,12 @@ def package(case,coupons,specs):
         mesh["png"] = f"{name}.png"
         evidence[f"checks/{name}.render.json"] = json.dumps(mesh,indent=2)+"\n"
         evidence[f"checks/{name}.png"] = out/f"{name}.png"
-    heights["fit-kit"] = max(heights[n] for n in kit)
     table = ["# OrcaSlicer verification", "",
-             "These are estimates for separate jobs. The combined fit kit includes the reusable bridge.", "",
+             "Each job uses one plate. Keep the bridge after it passes the fit trial.", "",
              "| Plate | Layers | Height (mm) | Mass (g) | Seconds | Support (g) | Wall sections |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for name,height in heights.items():
-        check = verify_plate(name,kit if name=="fit-kit" else [name],height,name in case and name!="bridge")
+        check = verify_plate(name,height)
         evidence[f"checks/{name}.slice.json"] = json.dumps(check,indent=2)+"\n"
         plate, = check["plates"]
         table.append(f'| {name} | {plate["layers"]} | {height:g} | {plate["weight_g"]:.2f} | '
@@ -109,20 +112,24 @@ def package(case,coupons,specs):
 1. Print [the A4 templates](rear-template.pdf) at 100%. Check both 100 mm scales.
 2. Review [the hardware](docs/BOM.md). Check the real board, insert dimensions,
    low-profile bracket, rails and full-depth metal shelf in U1.
-3. Follow [the K2 Plus print card](docs/printing.md). Load [the six samples](fit-kit.3mf)
-   as geometry in Creality Print. Keep the exported orientation and turn supports off.
+3. Follow [the K2 Plus print card](docs/printing.md). Load only `first-layer.3mf` as
+   geometry in Creality Print. Apply the settings before slicing. Watch both layers.
+   Stop on lifting or dragging. After it passes, print `bridge` alone. Continue
+   with one sample at a time. Keep the exported orientation and turn supports off.
 4. Complete [the fit record](docs/coupons.md). Save the bridge if it passes.
-   Stop on any mismatch. No physical test results are recorded for this revision.
+   Stop on any mismatch. The previous grouped job failed after small parts came loose.
 """
-    samples = {"README.md":start,"rear-template.pdf":root/"rear-template.pdf","fit-kit.3mf":out/"fit-kit.3mf"}
+    samples = {"README.md":start,"rear-template.pdf":root/"rear-template.pdf"}
     for doc in ("coupons","printing","BOM"):
         samples[f"docs/{doc}.md"] = root/f"docs/{doc}.md"
+    files = samples.copy()
     for name in kit:
-        samples[f"{name}.stl"] = out/f"{name}.stl"
+        for ext in ("stl","3mf"):
+            samples[f"{name}.{ext}"] = out/f"{name}.{ext}"
     archive(root/"coupons.zip",samples)
-    files = {key:path for key,path in samples.items() if not key.endswith(".stl")}
     files["README.md"] += """
-After the checks, use one file per part from `case/`. Pick either STL or 3MF.
+Find the two-layer trial and coupons in `samples/` and the reusable bridge in `case/`.
+After the checks, use one file per remaining part from `case/`. Pick either STL or 3MF.
 Print the rear and deck first and the large base last. See the [exploded view](assembly.png),
 [assembly order](docs/assembly.md) and [job estimates](slices.md).
 Support the entire floor on the rated metal shelf. Do not suspend the unit from the ears.

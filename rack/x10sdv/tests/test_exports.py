@@ -119,11 +119,20 @@ def test_fans():
 
 
 def test_welded_meshes():
-    for name in ("panel","base","lid","deck","bridge","rear","insert","strap","shield","jaw","gauge"):
+    for name in ("panel","base","lid","deck","bridge","rear","insert","strap","shield","jaw","gauge","first-layer"):
         mesh = trimesh.load_mesh(out/f"{name}.stl",process=False)
         # Original analyze.py weld: collapse the triangle soup on a 1e-4 mm grid.
         mesh.merge_vertices(digits_vertex=4)
         assert mesh.body_count == 1 and mesh.is_volume, name
+
+
+def test_two_layer_trial_reproduces_bridge_footprint():
+    trial = geometry("first-layer")
+    bounds = trial.bounding_box()
+    assert abs(bounds.min.Z) < .001 and abs(bounds.max.Z - .4) < .001
+    assert trial.cut(geometry("bridge")).volume < .001
+    floor = min(geometry("bridge").faces(), key=lambda f: f.center().Z)
+    assert abs(trial.volume - .4 * floor.area) < .001
 
 
 def test_coupon_boundaries():
