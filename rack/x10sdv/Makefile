@@ -6,7 +6,7 @@ COUPONS := first-layer strap insert jaw gauge shield
 PRINT := $(CASE) $(COUPONS)
 DUMMIES := board cooler memory atx24 vga lan ipmi cage shim bezel cables HBA bracket fan support
 PARTS := $(PRINT) $(DUMMIES) jaw-fit bridge-fit system installed
-.PHONY: verify release geometry check package $(PRINT:%=slice-%) $(PARTS:%=verify-%) $(CASE) coupons assembly
+.PHONY: verify release geometry check package creality creality-all $(PRINT:%=slice-%) $(PARTS:%=verify-%) $(CASE) coupons assembly
 
 verify: geometry
 	$(MAKE) check
@@ -35,6 +35,12 @@ $(PARTS:%=verify-%): verify-%:
 $(PRINT:%=slice-%): slice-%:
 	agents-cad render $(OUT)/$*.stl $(OUT)/$*.png --size 440 --views iso > $(OUT)/$*.render.json
 	./slice.sh $*
+
+creality:
+	python3 tools/creality.py
+
+creality-all: release
+	python3 tools/creality.py --all
 
 release: verify
 	$(MAKE) package

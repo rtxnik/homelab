@@ -4,12 +4,21 @@
 
 **Reinforced fit trial for the DeskPi RackMate T2.** The enclosure uses a 4 mm pan, a removable ribbed deck and a separate rear plate. All six parts print in their exported orientation without supports on the checked K2 Plus profile. The front ears locate the unit in U2–U4. **Support the entire floor on an independently rated metal shelf in U1.**
 
-[Download the fit kit](coupons.zip?raw=true) · [Five A4 templates and checks](rear-template.pdf) · [Record the fit](docs/coupons.md) · [View the rack offline](../viewer.zip?raw=true)
+[Download the geometry kit](coupons.zip?raw=true) · [Creality Print projects](creality/README.md) · [Five A4 templates and checks](rear-template.pdf) · [Record the fit](docs/coupons.md) · [View the rack offline](../viewer.zip?raw=true)
+
+## Recover the Creality Print 7.3 projects
+
+Run `make -C rack/x10sdv creality` from the repository root. Python 3.12 and the committed kit are enough. In `rack/out/x10sdv/creality/`, open **one** option as a project.
+
+- **Grip 02** has separate files 00–06. Start with 00 to check adhesion before risking the other parts.
+- **Ramp12** puts all seven tests on one plate and increases speed over 12 layers. Keep the saved layout. The two-layer sample prints alongside the other parts. One loose part can spoil the whole plate.
+
+See the [print record and project checks](creality/README.md) before slicing. Use `make -C rack/x10sdv -j2 creality-all` with the CAD tools below to recover the five enclosure projects as well.
 
 ## Before the long print
 
 1. Print the PDF at actual size and check **both** 100 mm lines. Compare the real shield and port field, rail pitch, board, card and drive cage. Verify the actual insert drawing.
-2. Unzip the fit kit. Apply the [K2 Plus settings](docs/printing.md) to `first-layer.3mf` in Creality Print and watch both layers. If the trial stays flat, print `bridge` alone. Continue with one part per job. Check the jaws, shield, bracket, vertical inserts, end nuts and side bolts. Save the bridge if it passes.
+2. For the geometry kit, unzip the files. Apply the [K2 Plus settings](docs/printing.md) to `first-layer.3mf` in Creality Print and watch both layers. If the trial stays flat, print `bridge` alone. Continue with one part per job. Check the jaws, shield, bracket, vertical inserts, end nuts and side bolts. Save the bridge if it passes.
 3. Confirm the results in [the fit record](docs/coupons.md). Print the rear and deck first, then panel and lid. Print the large base last. Check the mating parts after they cool. Use the [parts list](docs/BOM.md) and [assembly order](docs/assembly.md).
 
 ![Planned installation on the T2](installed.png)

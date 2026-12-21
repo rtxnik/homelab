@@ -7,6 +7,7 @@
 - Move the cage and controls to make room for a populated single-slot HBA. Revise the trial shield datum and provide full-size paper checks.
 - Add a physical check sheet, tool access and load checks, geometry-only 3MF exports and slice validation.
 - Replace the failed grouped fit plate with a two-layer sample of the bridge footprint and individual jobs. Check for actual brim extrusion, lower the first-layer speeds and use 30% gyroid infill. The revised settings await a physical trial.
+- Preserve the Grip 02 Creality Print projects and the optional Ramp12 seven-object trial. Rebuild each project from the checked geometry and verify its SHA-256 against the original file.
 
 Do not mix the old base, panels, lid, coupons or hardware counts with this revision. Recheck all fits before a full print. Physical acceptance is open.
 

@@ -16,14 +16,17 @@ Use A4 landscape at 100% / actual size. Disable fit-to-page. Measure both 100 mm
 | 3. Board | Match all four holes. Check the PCIe slot centre and rear edge from the actual PCB. Inspect the underside for components near each Ø10 seat. | Board SKU ____  Slot X ____ |
 | 4. Cage and card | Align cage body bottom and front. Compare both rows at both longitudinal stations. Compare the flange from above, the tongue and the side notch. | Cage ____  Card SKU ____  Flange ____ |
 
-## 2. Check adhesion, then print one object at a time
+## 2. Check adhesion and fit
 
-Follow the [print card](printing.md) for `first-layer`. Watch both layers. If it stays flat, try the full-height `bridge` alone. Continue with `strap`, `insert`, `jaw`, `gauge` and `shield` in separate jobs. Keep all labels up. Let each part cool, trim its brim and check for first-layer flare before measuring. Reject cracks, bowed surfaces or missing walls. Check the [hardware list](BOM.md).
+Record which trial you printed. The separate Grip 02 jobs let you check adhesion before committing the other parts. The optional Ramp12 project prints 00–06 together. In that job inspect all seven brims during printing and check every cooled sample before fitting hardware.
+
+For separate jobs, follow the [print card](printing.md) for `first-layer`. Watch both layers. If it stays flat, try the full-height `bridge` alone. Continue with `strap`, `insert`, `jaw`, `gauge` and `shield` in separate jobs. Keep all labels up. Let each part cool, trim its brim and check for first-layer flare before measuring. Reject cracks, bowed surfaces or missing walls. Check the [hardware list](BOM.md).
 
 | Trial | Record before continuing |
 |---|---|
 | `first-layer` | Lines joined ____  Brim attached ____  Corners flat ____  Slot open ____ |
 | `bridge` | Flat after cooling ____  First-layer flare ____  Nut pockets clear ____ |
+| Lower edges | Job ____  Rough band height (mm) ____  Underside gaps or ridges ____  Corner lift ____ |
 | Any failure | Part ____  Layer or elapsed time ____  First lifted edge ____  Nozzle contact ____  Photo of underside ____ |
 
 | Mark | Measurement and acceptance | Actual |

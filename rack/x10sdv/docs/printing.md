@@ -29,7 +29,7 @@ Use the local Hyper ABS temperature profile. The reference OrcaSlicer run report
 4. Watch both layers. Stop if the first lines drag, separate or lift, or the nozzle scrapes. Record when and where the fault started. Photograph the cooled underside and plate before cleaning. Avoid guessing a Z offset.
 5. If both layers stay flat, print `bridge` alone and watch for later corner lift. A short trial checks local adhesion only. Check every job, including the edges of larger parts. Inspect the cooled lower edge for flare before using a part as a gauge.
 
-## Plates
+## Geometry kit plates
 
 Import the STL **or** the geometry-only 3MF. The 3MF files contain no machine commands or preset overrides. Select the presets above, check the orientation below and slice locally. An STL and its matching 3MF are the same part. Do not print both.
 
@@ -48,7 +48,11 @@ Import the STL **or** the geometry-only 3MF. The 3MF files contain no machine co
 | `lid` | Inside down, countersinks up | 208 × 239 × 3.6 | Outer |
 | `base` | Continuous floor down, open ends and top | 208 × 237 × 128.4 | Outer |
 
-Use **one centred part per job**. Keep one bridge for the final assembly. Check the plate preview including brim and any slicer exclusion zones.
+In the geometry kit use **one centred part per job**. Keep one bridge for the final assembly. Check the plate preview including brim and any slicer exclusion zones.
+
+## Optional combined project
+
+The separately built `X10SDV-Grip02-Ramp12-Tests-00-06-K2Plus.3mf` is a Creality Print project with presets. Open it as a project. Keep its seven objects at 100% and leave auto-arrange off. Print by layer with the 12-layer speed ramp. Check the actual Hyper ABS spool, then slice and inspect seven separate outer brims. Watch for lifting or dragging and stop on first contact with a loose part. Sample 00 finishes after two layers while the other six continue. Check the lower walls as well as the underside.
 
 ## Before spending a spool
 
@@ -57,4 +61,4 @@ Use **one centred part per job**. Keep one bridge for the final assembly. Check 
 3. Let the print and plate cool fully. Release the plate first. Cut the brim away in short sections with the part supported on the bench. Never peel it off by pulling on a wall, rib, clip band or boss.
 4. Reject layer splits, rocking, bowed seats or delamination. Check with a straightedge and a dry assembly before inserting hardware. Do not straighten a warped part with screws. If a profile change is necessary, repeat the affected samples.
 
-The release check uses OrcaSlicer and `Hyper ABS @K2 Plus-all` with normal automatic support detection **on**. Packaging fails on missing brim extrusion, any generated support, warning, layer mismatch or unexpected object count. It samples brim contact at the front and rear edges on the bed centreline. It also checks straight extrusion paths on both walls, all five deck ribs and the bridge. This does not test layer bonding. Reslice in Creality Print and inspect its preview before sending a job.
+The geometry kit release check uses OrcaSlicer and `Hyper ABS @K2 Plus-all` with normal automatic support detection **on**. Packaging fails on missing brim extrusion, any generated support, warning, layer mismatch or unexpected object count. It samples brim contact at the front and rear edges on the bed centreline. It also checks straight extrusion paths on both walls, all five deck ribs and the bridge. This does not test layer bonding. Reslice in Creality Print and inspect its preview before sending a job.
