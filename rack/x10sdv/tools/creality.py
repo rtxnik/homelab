@@ -1,0 +1,117 @@
+"""Rebuild the frozen Creality Print 7.3 fit projects from the geometry kit."""
+import argparse
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root = Path(__file__).resolve().parents[1]
+assets = root/"creality"
+out = root.parent/"out/x10sdv"
+
+
+def mesh(blob):
+    # Creality stores mesh coordinates relative to the centre of the bounding box.
+    with ZipFile(BytesIO(blob)) as source:
+        model = ET.fromstring(source.read("3D/3dmodel.model"))
+    body, = model.findall("./{*}resources/{*}object/{*}mesh")
+    vertices = [tuple(float(v.get(a)) for a in "xyz") for v in body.find("{*}vertices")]
+    centre = [(min(axis)+max(axis))/2 for axis in zip(*vertices)]
+
+    def point(v):
+        return tuple(f"{x-c:.9f}".rstrip("0").rstrip(".") for x,c in zip(v,centre))
+
+    lines = ["<mesh>", "    <vertices>"]
+    lines.extend('     <vertex x="%s" y="%s" z="%s"/>' % point(v) for v in vertices)
+    lines.extend(["    </vertices>", "    <triangles>"])
+    for t in body.find("{*}triangles"):
+        lines.append('     <triangle v1="{v1}" v2="{v2}" v3="{v3}" />'.format(**t.attrib))
+    lines.extend(["    </triangles>", "   </mesh>"])
+    return "\n".join(lines).encode()
+
+
+def ramp_profile(data):
+    settings = json.loads(data)
+    settings["slow_down_layers"] = "12"
+    for key in ("name","print_settings_id"):
+        settings[key] = settings[key].replace("Grip 02 Gyroid","Grip 02 Ramp12 Gyroid")
+    return (json.dumps(settings,indent=2,sort_keys=True,ensure_ascii=False)+"\n").encode()
+
+
+def projects(templates, meshes, full):
+    jobs = {}
+    for entry in templates.namelist():
+        folder,_,path = entry.partition("/")
+        if path.startswith("3D/Objects/"):
+            jobs.setdefault(folder,{})[path] = Path(path).stem.rsplit("_",1)[0]
+    hashes = {}
+    for line in (assets/"SHA256SUMS").read_text().splitlines():
+        expected,name = line.split("  ")
+        if Path(name).name!=name or not name.endswith(".3mf"):
+            raise ValueError(f"Invalid project name: {name}")
+        if name in hashes:
+            raise ValueError(f"Duplicate entry in project list: {name}")
+        hashes[name] = expected
+    if len(hashes)!=13 or hashes.keys()!=jobs.keys():
+        raise ValueError("Incomplete project list for the archived templates")
+    selected = [(name,hashes[name],objects) for name,objects in jobs.items()
+                if full or set(objects.values()) <= meshes.keys()]
+    if not full and len(selected)!=8:
+        raise ValueError("Incomplete mesh set for the eight fit projects")
+    return selected
+
+
+def project(name, objects, templates, meshes):
+    ramp = len(objects)>1
+    result = BytesIO()
+    with ZipFile(result,"w") as z:
+        for entry in templates.namelist():
+            folder,_,path = entry.partition("/")
+            if folder not in ("shared",name):
+                continue
+            data = templates.read(entry)
+            if path in objects:
+                data = data.replace(b"<mesh/>",meshes[objects[path]])
+            if ramp and path in ("Metadata/project_settings.config","Metadata/process_settings_1.config"):
+                data = ramp_profile(data)
+            # Preserve the original ZIP timestamps and permissions for the handoff hashes.
+            item = ZipInfo(path,(2026,12,19 if ramp else 16,0,0,0))
+            item.create_system = 3  # Unix, even when rebuilding on Windows.
+            item.external_attr = 0o100644 << 16
+            z.writestr(item,data,compress_type=ZIP_DEFLATED,compresslevel=6)
+    return result.getvalue()
+
+
+def rebuild(dest, full):
+    source = out/"x10sdv-print.zip" if full else root/"coupons.zip"
+    if not source.is_file():
+        raise FileNotFoundError(f"{source} is missing. Run make release from {root} first.")
+    with ZipFile(source) as kit:
+        meshes = {Path(k).stem:mesh(kit.read(k)) for k in kit.namelist() if k.endswith(".3mf")}
+    pending = {}
+    with ZipFile(assets/"templates.zip") as templates:
+        for name,expected,objects in projects(templates,meshes,full):
+            data = project(name,objects,templates,meshes)
+            if hashlib.sha256(data).hexdigest()!=expected:
+                raise ValueError(f"{name}: project differs from the checked handoff")
+            path = dest/name
+            if path.exists():
+                if path.read_bytes()!=data:
+                    raise FileExistsError(f"{path} has local changes. Choose another --out directory.")
+            else:
+                pending[path] = data
+    dest.mkdir(parents=True,exist_ok=True)
+    for path,data in pending.items():
+        with path.open("xb") as f:
+            f.write(data)
+    print(f"{len(pending)} new projects in {dest}")
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out",type=Path,default=out/"creality")
+    parser.add_argument("--all",action="store_true",help="include enclosure parts from make release")
+    args = parser.parse_args()
+    rebuild(args.out,args.all)

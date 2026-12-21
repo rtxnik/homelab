@@ -7,6 +7,7 @@ All dimensions are in millimetres. Count hardware by joint. Check the actual hea
 | Qty | Part | Joint |
 |---:|---|---|
 | 1 each | Hyper ABS `base`, `deck`, `bridge`, `rear`, `panel`, `lid` | Keep the bridge from the fit kit if it passes |
+| 1 | `first-layer` | Two-layer adhesion trial. Discard after checking the underside. |
 | 1 set | A, A2, B, C/D/E and strap | Five sacrificial test parts |
 | 13 | M3 heat-set insert, candidate knurl OD 4.6, length 5.7 | 4 PCB, 3 deck, 6 lid. Allow up to 3 extra inserts for C1–C3. |
 | 6 | DIN 7991 M3 × 8, 90°, head Ø6 max | Lid |

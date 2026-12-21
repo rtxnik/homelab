@@ -10,6 +10,16 @@ def mark(label, x, y, z):
     return Pos(x,y,z-.4)*extrude(letters,amount=.6)
 
 
+def first_layer():
+    # Two layers from the smallest contact patch. Keep the through slot and radii.
+    beam = import_step(out/"bridge.step")
+    x,d = c["bridge_left"],c["bridge_depth"]
+    w = round(c["bridge_right"]-x,2)
+    height = 2*c["layer"]
+    floor = box(x,c["bridge_y"]-d/2,0,w,d,height)
+    emit("first-layer",beam & floor,(w,d,height))
+
+
 def insert():
     # Three vertical press-fit trials and the smallest section of the end column.
     top = c["pcb_seat"]
@@ -91,6 +101,7 @@ def jaws():
 
 
 if __name__ == "__main__":
+    first_layer()
     insert()
     strap()
     shield()
