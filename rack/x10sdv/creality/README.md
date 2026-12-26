@@ -12,7 +12,15 @@ python3 rack/x10sdv/tools/creality.py
 
 Look in `rack/out/x10sdv/creality/`. The file for one shared plate is **`X10SDV-Grip02-Ramp12-Tests-00-06-K2Plus.3mf`**. The seven numbered files are the individual jobs. Keep local edits in a different directory or pass `--out DIR`. The command preserves existing files and stops if a project differs.
 
-To recover all 13 projects, including the enclosure, use the [CAD build environment](../README.md#rebuild-locally). Run `make -C rack/x10sdv -j2 creality-all`. If you have already run `make release` in that directory, run `python3 rack/x10sdv/tools/creality.py --all` from the repository root.
+To recover all 14 projects, including the enclosure and both versions of panel 09, use the [CAD build environment](../README.md#rebuild-locally). Run `make -C rack/x10sdv -j2 creality-all`. If you have already run `make release` in that directory, run `python3 rack/x10sdv/tools/creality.py --all` from the repository root.
+
+## Panel 09 after FO0528
+
+Open **`09-panel-Grip02-Travel3-K2Plus.3mf`** as a project in Creality Print. Keep the embedded `Hyper ABS - Panel Travel 3mm @Creality K2 Plus 0.4 nozzle` filament preset, map it to the actual Hyper ABS slot in the CFS and slice again. This is the complete panel. Choose one version of 09.
+
+Travel3 raises the minimum travel distance for retraction from 1 to 3 mm on this panel only. Retraction length stays at 0.8 mm. Watch for strings across the grille. OrcaSlicer 2.5.3 counted 1,184 first-layer retractions on the original and 770 on Travel3. Both verification copies used the same OrcaSlicer command templates, cut retraction and chamber settings. All 247,469 deposition moves matched across 20 layers.
+
+The K2 Plus reported [FO0528](https://wiki.creality.com/en/printers-general-documents/FO0528) near the end of the first layer. The lines looked continuous and a later extrusion check passed. The cause remains open. Travel3 still needs confirmation on the printer. If the alert returns, check spool rotation, the PTFE path and extrusion before resuming. Stop if lines are missing.
 
 ## What to check on the printer
 
@@ -57,4 +65,4 @@ OrcaSlicer 2.5.3 estimated **4 h 09 min and 71.17 g** for Ramp12, with 163 layer
 
 The first five ZIP entries come from the shared Grip 02 settings. The builder restores the Ramp12 process name and speed ramp in both the process and project settings for the combined job. It preserves the original member order and ZIP headers.
 
-The builder centres meshes from [coupons.zip](../coupons.zip) or the local `x10sdv-print.zip`, restores each project's transforms and checks [SHA256SUMS](SHA256SUMS) before writing anything. These hashes identify the original 12 individual files and the December 19 Ramp12 download. Changing geometry, settings or ZIP compression can change the bytes. The reference environment used CPython 3.12.16 and zlib 1.4. If a hash fails, compare the project with the archived trial before accepting a new revision.
+The builder centres meshes from [coupons.zip](../coupons.zip) or the local `x10sdv-print.zip`, restores each project's transforms and checks [SHA256SUMS](SHA256SUMS) before writing anything. These hashes identify the original 12 individual files, the December 19 Ramp12 download and the Travel3 panel. Travel3 reuses the original panel template and sets the filament override in both the filament and project settings. Changing geometry, settings or ZIP compression can change the bytes. The reference environment used CPython 3.12.16 and zlib 1.4. If a hash fails, compare the project with the archived trial before accepting a new revision.

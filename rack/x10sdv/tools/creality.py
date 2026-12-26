@@ -1,4 +1,4 @@
-"""Rebuild the frozen Creality Print 7.3 fit projects from the geometry kit."""
+"""Rebuild the Creality Print 7.3 projects from the geometry kit."""
 import argparse
 import hashlib
 from io import BytesIO
@@ -10,6 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 assets = root/"creality"
 out = root.parent/"out/x10sdv"
+panel = "09-panel-Grip02-K2Plus.3mf"
+travel3 = "09-panel-Grip02-Travel3-K2Plus.3mf"
 
 
 def mesh(blob):
@@ -40,12 +42,25 @@ def ramp_profile(data):
     return (json.dumps(settings,indent=2,sort_keys=True,ensure_ascii=False)+"\n").encode()
 
 
+def panel_filament(data):
+    settings = json.loads(data)
+    profile = "Hyper ABS - Panel Travel 3mm @Creality K2 Plus 0.4 nozzle"
+    settings["filament_retraction_minimum_travel"] = ["3"]
+    settings["filament_settings_id"] = [profile]
+    if settings["name"] != "project_settings":
+        settings["name"] = profile
+    return (json.dumps(settings,indent=2,sort_keys=True,ensure_ascii=False)+"\n").encode()
+
+
 def projects(templates, meshes, full):
     jobs = {}
     for entry in templates.namelist():
         folder,_,path = entry.partition("/")
         if path.startswith("3D/Objects/"):
             jobs.setdefault(folder,{})[path] = Path(path).stem.rsplit("_",1)[0]
+    if panel not in jobs or travel3 in jobs:
+        raise ValueError("Expected one original panel template for both panel projects")
+    jobs[travel3] = jobs[panel]
     hashes = {}
     for line in (assets/"SHA256SUMS").read_text().splitlines():
         expected,name = line.split("  ")
@@ -54,7 +69,7 @@ def projects(templates, meshes, full):
         if name in hashes:
             raise ValueError(f"Duplicate entry in project list: {name}")
         hashes[name] = expected
-    if len(hashes)!=13 or hashes.keys()!=jobs.keys():
+    if len(hashes)!=14 or hashes.keys()!=jobs.keys():
         raise ValueError("Incomplete project list for the archived templates")
     selected = [(name,hashes[name],objects) for name,objects in jobs.items()
                 if full or set(objects.values()) <= meshes.keys()]
@@ -65,17 +80,20 @@ def projects(templates, meshes, full):
 
 def project(name, objects, templates, meshes):
     ramp = len(objects)>1
+    template = panel if name==travel3 else name
     result = BytesIO()
     with ZipFile(result,"w") as z:
         for entry in templates.namelist():
             folder,_,path = entry.partition("/")
-            if folder not in ("shared",name):
+            if folder not in ("shared",template):
                 continue
             data = templates.read(entry)
             if path in objects:
                 data = data.replace(b"<mesh/>",meshes[objects[path]])
             if ramp and path in ("Metadata/project_settings.config","Metadata/process_settings_1.config"):
                 data = ramp_profile(data)
+            if name==travel3 and path in ("Metadata/project_settings.config","Metadata/filament_settings_1.config"):
+                data = panel_filament(data)
             # Preserve the original ZIP timestamps and permissions for the handoff hashes.
             item = ZipInfo(path,(2026,12,19 if ramp else 16,0,0,0))
             item.create_system = 3  # Unix, even when rebuilding on Windows.
