@@ -16,12 +16,11 @@ To recover all 15 projects, including the enclosure and all three versions of pa
 
 ## Panel 09 after FO0528
 
-Open **`09-panel-Grip02-Grille-K2Plus.3mf`** as a project in Creality Print. Keep the **Panel Grille** process and the stock Hyper ABS preset. Map the spool to the actual CFS slot and slice again. The file contains the complete panel, 252 × 132.5 × 4 mm.
+**Hold panel 09.** [FO0528](https://wiki.creality.com/en/printers-general-documents/FO0528) recurred 27 minutes into the Grille job on layer 1 of 20. Manual extrusion worked afterwards. That confirms flow during the check only. The CFS raises this alert when the G-code requests more filament and the hub outlet wheel registers no movement.
 
-- **Only one wall on first layer** is on. This lets the solid bottom fill the webs between the holes. Leave the global wall count at six.
-- **Filter out tiny gaps** is 1.5 mm. This skips very short gap-fill paths on all layers. Check the preview for continuous webs, open holes, a connected brim and any small voids on the visible face.
+Two earlier attempts also raised FO0528 on layer one. The second reached 20/20 on screen but deposited only one layer. The printer also reported [FO2845](https://wiki.creality.com/en/printers-general-documents/FO2845) and [TC2841](https://wiki.creality.com/en/printers-general-documents/TC2841). The owner removed jammed filament from the extruder. The cause of the latest pause remains open. Save the job G-code and [printer log](https://wiki.creality.com/en/k2-flagship-series/k2-plus/export-log) for diagnosis. After unloading, [inspect at least 2 m of filament for pits](https://wiki.creality.com/en/printers-general-documents/grinding-filament) and check the spool and tube for resistance.
 
-The printer raised [FO0528](https://wiki.creality.com/en/printers-general-documents/FO0528) twice on layer one. On the second run the display reached 20/20 but only one layer printed. The printer also reported [FO2845](https://wiki.creality.com/en/printers-general-documents/FO2845) and TC2841. The owner removed jammed filament from the extruder. The failed job’s original G-code was unavailable. We could not pin the jam to a specific move or establish its cause. After reassembly, confirm normal feed and cutter return before printing. Stop if the alert recurs or flow drops. Check the [extruder](https://wiki.creality.com/en/k2-flagship-series/k2-plus/jammed-filament) and [cutter](https://wiki.creality.com/en/printers-general-documents/TC2841) before retrying.
+For an offline comparison, start a new Creality Print project and import `case/panel.stl` from `x10sdv-print.zip`. Select the K2 Plus 0.4 mm nozzle, Textured PEI, Hyper ABS and the built-in [0.20mm Strength preset](https://raw.githubusercontent.com/CrealityOfficial/CrealityPrint/v7.3.0/resources/profiles/Creality/process/0.20mm%20Strength%20%40Creality%20K2%20Plus%200.4%20nozzle.json). Slice without sending the job. Stock first-layer wall and infill speeds are 60 and 105 mm/s. All three panel projects use 20 and 25 mm/s and a 10 mm outer brim. The effect on feed reliability is unknown.
 
 ### Creality Print comparison
 
@@ -35,7 +34,9 @@ Creality Print 7.3.0 on Linux sliced the three complete projects with their embe
 
 On the original, the two gap-fill sequences on layer one deposited only 43 mm of filament while retracting 561 mm in total. Those commands move short sections of filament back and forth repeatedly. Travel3 raised the minimum travel before retraction from 1 to 3 mm. Grille keeps the original 1 mm threshold and 0.8 mm retraction length.
 
-Grille sliced to 20 layers, 73.37 g and 3 h 58 min. All 20 layers retained the outer wall paths. The brim and inner walls above layer one also matched. Check the grille for ridges on the first layer and small gaps above it. Physical adhesion and feed reliability still need confirmation. The estimates in the table below use the original projects.
+Grille uses one wall on layer one and filters gap fills shorter than 1.5 mm throughout. Its first layer still has 222 retractions on outer walls and 300 on the bottom surface. The local slice requests 260 °C during layer one and contains no command to pause or lower the nozzle to 140 °C there. The printer showed 140 °C while paused. The exact G-code sent to the printer was unavailable.
+
+Grille sliced to 20 layers, 73.37 g and 3 h 58 min. All 20 layers retained the outer wall paths. The brim and inner walls above layer one also matched. The estimates in the table below use the original projects.
 
 ## What to check on the printer
 
@@ -64,7 +65,7 @@ The coordinates apply to Ramp12. The mass and time estimates are for separate Gr
 | 10 | Lid | — | 18 | 129.03 | 5:39 |
 | 11 | Base | — | 642 | 467.63 | 15:51 |
 
-Use the single-part process for 07–11. Check the affected samples with that process before committing to the enclosure. Keep the full-depth metal support under the case.
+Use the single-part process for 07, 08, 10 and 11. Keep 09 on hold. Check the affected samples with that process before committing to the enclosure. Keep the full-depth metal support under the case.
 
 ## Verification record
 

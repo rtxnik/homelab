@@ -13,13 +13,13 @@ Run `make -C rack/x10sdv creality` from the repository root. Python 3.12 and the
 - **Grip 02** has separate files 00–06. Start with 00 to check adhesion before risking the other parts.
 - **Ramp12** puts all seven tests on one plate and increases speed over 12 layers. Keep the saved layout. The two-layer sample prints alongside the other parts. One loose part can spoil the whole plate.
 
-See the [print record and project checks](creality/README.md) before slicing. Use `make -C rack/x10sdv -j2 creality-all` with the CAD tools below to recover the enclosure projects as well. For panel 09, use the [Grille process and check the first layer](creality/README.md#panel-09-after-fo0528).
+See the [print record and project checks](creality/README.md) before slicing. Use `make -C rack/x10sdv -j2 creality-all` with the CAD tools below to recover the enclosure projects as well. **Hold panel 09.** [FO0528 recurred with the Grille process](creality/README.md#panel-09-after-fo0528).
 
 ## Before the long print
 
 1. Print the PDF at actual size and check **both** 100 mm lines. Compare the real shield and port field, rail pitch, board, card and drive cage. Verify the actual insert drawing.
 2. For the geometry kit, unzip the files. Apply the [K2 Plus settings](docs/printing.md) to `first-layer.3mf` in Creality Print and watch both layers. If the trial stays flat, print `bridge` alone. Continue with one part per job. Check the jaws, shield, bracket, vertical inserts, end nuts and side bolts. Save the bridge if it passes.
-3. Confirm the results in [the fit record](docs/coupons.md). Print the rear and deck first, then panel and lid. Print the large base last. Check the mating parts after they cool. Use the [parts list](docs/BOM.md) and [assembly order](docs/assembly.md).
+3. Confirm the results in [the fit record](docs/coupons.md). Print the rear and deck first. Hold the panel until the feed issue is resolved. Check the lid before printing the large base last. Check the mating parts after they cool. Use the [parts list](docs/BOM.md) and [assembly order](docs/assembly.md).
 
 ![Planned installation on the T2](installed.png)
 
