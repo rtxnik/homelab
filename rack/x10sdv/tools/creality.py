@@ -12,6 +12,8 @@ assets = root/"creality"
 out = root.parent/"out/x10sdv"
 panel = "09-panel-Grip02-K2Plus.3mf"
 travel3 = "09-panel-Grip02-Travel3-K2Plus.3mf"
+grille = "09-panel-Grip02-Grille-K2Plus.3mf"
+panel_variants = (travel3,grille)
 
 
 def mesh(blob):
@@ -34,11 +36,11 @@ def mesh(blob):
     return "\n".join(lines).encode()
 
 
-def ramp_profile(data):
+def process_profile(data, label, **overrides):
     settings = json.loads(data)
-    settings["slow_down_layers"] = "12"
+    settings.update(overrides)
     for key in ("name","print_settings_id"):
-        settings[key] = settings[key].replace("Grip 02 Gyroid","Grip 02 Ramp12 Gyroid")
+        settings[key] = settings[key].replace("Grip 02 Gyroid",f"Grip 02 {label} Gyroid")
     return (json.dumps(settings,indent=2,sort_keys=True,ensure_ascii=False)+"\n").encode()
 
 
@@ -58,9 +60,10 @@ def projects(templates, meshes, full):
         folder,_,path = entry.partition("/")
         if path.startswith("3D/Objects/"):
             jobs.setdefault(folder,{})[path] = Path(path).stem.rsplit("_",1)[0]
-    if panel not in jobs or travel3 in jobs:
-        raise ValueError("Expected one original panel template for both panel projects")
-    jobs[travel3] = jobs[panel]
+    if panel not in jobs or any(name in jobs for name in panel_variants):
+        raise ValueError("Expected one original panel template for all panel projects")
+    for variant in panel_variants:
+        jobs[variant] = jobs[panel]
     hashes = {}
     for line in (assets/"SHA256SUMS").read_text().splitlines():
         expected,name = line.split("  ")
@@ -69,7 +72,7 @@ def projects(templates, meshes, full):
         if name in hashes:
             raise ValueError(f"Duplicate entry in project list: {name}")
         hashes[name] = expected
-    if len(hashes)!=14 or hashes.keys()!=jobs.keys():
+    if len(hashes)!=15 or hashes.keys()!=jobs.keys():
         raise ValueError("Incomplete project list for the archived templates")
     selected = [(name,hashes[name],objects) for name,objects in jobs.items()
                 if full or set(objects.values()) <= meshes.keys()]
@@ -80,7 +83,7 @@ def projects(templates, meshes, full):
 
 def project(name, objects, templates, meshes):
     ramp = len(objects)>1
-    template = panel if name==travel3 else name
+    template = panel if name in panel_variants else name
     result = BytesIO()
     with ZipFile(result,"w") as z:
         for entry in templates.namelist():
@@ -90,8 +93,12 @@ def project(name, objects, templates, meshes):
             data = templates.read(entry)
             if path in objects:
                 data = data.replace(b"<mesh/>",meshes[objects[path]])
-            if ramp and path in ("Metadata/project_settings.config","Metadata/process_settings_1.config"):
-                data = ramp_profile(data)
+            if path in ("Metadata/project_settings.config","Metadata/process_settings_1.config"):
+                if ramp:
+                    data = process_profile(data,"Ramp12",slow_down_layers="12")
+                elif name==grille:
+                    data = process_profile(data,"Panel Grille",
+                                           only_one_wall_first_layer="1",filter_out_gap_fill="1.5")
             if name==travel3 and path in ("Metadata/project_settings.config","Metadata/filament_settings_1.config"):
                 data = panel_filament(data)
             # Preserve the original ZIP timestamps and permissions for the handoff hashes.
